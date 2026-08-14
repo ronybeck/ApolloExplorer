@@ -214,7 +214,11 @@ bool performUpload( QSharedPointer<QSettings> settings, QStringList arguments, b
     });
 
     //Perform the wait
-    fileUploader->startUpload();
+    if( !fileUploader->startUpload() )
+    {
+        fileUploader->disconnectFromHost();
+        return false;
+    }
     while( !uploadEnded )
     {
         QThread::msleep( 10 );
@@ -387,16 +391,16 @@ int main(int argc, char *argv[])
         //Uploads will have a ":" in the path
         if( argN.contains( ":" ) )
         {
-            performUpload( settings, cmdParser.positionalArguments(), cmdParser.isSet( recursiveOption ) );
+            return performUpload( settings, cmdParser.positionalArguments(), cmdParser.isSet( recursiveOption ) ) ? 0 : 1;
         }
 
         //Downloads will have a ":" in the first argument
         if( arg1.contains( ":" ) )
         {
-            performDownload( settings, cmdParser.positionalArguments(), cmdParser.isSet( recursiveOption ) );
+            return performDownload( settings, cmdParser.positionalArguments(), cmdParser.isSet( recursiveOption ) ) ? 0 : 1;
         }
     }
 
-
-   // return app.exec();
+    std::cerr << "Source and destination must identify one local and one remote path." << std::endl;
+    return 1;
 }
