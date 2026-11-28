@@ -417,7 +417,8 @@ void UploadThread::onAcknowledgeSlot(quint8 responseCode)
     //If we creating directories, we should signal this as being successful
     if( m_JobType == JT_MKDIR )
     {
-        if( m_AcknowledgeState == ProtocolHandler::AS_SUCCESS ) emit directoryCreationCompletedSignal();
+        if( m_AcknowledgeState == ProtocolHandler::AS_SUCCESS ||
+            responseCode == AT_DEST_EXISTS_AS_DIR ) emit directoryCreationCompletedSignal();
         else emit directoryCreationFailedSignal( errorMessage );
         return;
     }
